@@ -2,6 +2,7 @@
 //
 // To add an item: put its PNG in the category folder, add a line to that
 // category's items, and run `python3 outfits/tools/make_webp.py`.
+// An item's file is the category prefix plus its id, unless it sets `file`.
 // `ready: false` keeps an item off the page until its PNG has been added.
 window.OUTFITS = {
   // Every measurement is a multiple of W, the rendered width of the full shirt
@@ -26,7 +27,10 @@ window.OUTFITS = {
         { id: "oat", name: "Oat" },
         { id: "steel-blue", name: "Steel blue" },
         { id: "sunset", name: "Sunset" },
-        { id: "vanilla", name: "Vanilla" }
+        { id: "vanilla", name: "Vanilla" },
+        { id: "blue-dot", name: "Blue dot", file: "dress-blue-dot" },
+        { id: "blue-floral", name: "Blue floral", file: "dress-blue-floral" },
+        { id: "red-dot", name: "Red dot", file: "dress-red-dot" }
       ]
     },
     {
@@ -43,7 +47,7 @@ window.OUTFITS = {
         { id: "brown", name: "Brown" },
         { id: "grey", name: "Grey" },
         { id: "navy", name: "Navy" },
-        { id: "dark-navy", name: "Dark navy" }
+        { id: "black", name: "Black" }
       ]
     },
     {
@@ -61,7 +65,9 @@ window.OUTFITS = {
       items: [
         { id: "tan-square-toe-derby", name: "Tan square toe derby" },
         { id: "cognac-cap-toe-derby", name: "Cognac cap toe derby" },
-        { id: "dark-brown-cap-toe-oxford", name: "Dark brown cap toe oxford" }
+        { id: "dark-brown-cap-toe-oxford", name: "Dark brown cap toe oxford" },
+        { id: "black-plain-toe-derby", name: "Black plain toe derby" },
+        { id: "grey-knit-oxford", name: "Grey knit oxford" }
       ]
     },
     {
@@ -81,10 +87,18 @@ window.OUTFITS = {
     }
   ],
 
-  // Changing shoes switches to this belt unless the belt is locked.
+  // Changing shoes switches to this belt unless the belt is locked. Shoes not
+  // listed here go with any belt, so the belt stays as it is.
   beltForShoes: {
     "tan-square-toe-derby": "tan",
     "cognac-cap-toe-derby": "tan",
-    "dark-brown-cap-toe-oxford": "dark-brown"
-  }
+    "dark-brown-cap-toe-oxford": "dark-brown",
+    "black-plain-toe-derby": "black"
+  },
+
+  // These shoes are never shown with any other belt.
+  onlyMatchingBelt: ["black-plain-toe-derby"],
+
+  // Old ids in saved outfits and links, and what replaced them.
+  renamed: { pants: { "dark-navy": "black" } }
 };

@@ -28,12 +28,16 @@
   let history = load(HISTORY);     // [{ date, outfit }], newest first
 
   const same = (a, b) => categories.every((c) => a[c.id] === b[c.id]);
-  const copy = (o) => Object.fromEntries(categories.map((c) => [c.id, o[c.id]]));
+  const current = (category, id) => config.renamed[category]?.[id] ?? id;
+  const copy = (o) => Object.fromEntries(categories.map((c) => [c.id, current(c.id, o[c.id])]));
   const complete = (o) => o && categories.every((c) => itemOf(c.id, o[c.id]));
+
+  favorites = favorites.filter(Boolean).map(copy);
+  history = history.filter((h) => h?.outfit).map((h) => ({ ...h, outfit: copy(h.outfit) }));
 
   /* ---------- images ---------- */
 
-  const srcOf = (category, id, type = "webp") => `${category.folder}/${category.prefix}${id}.${type}`;
+  const srcOf = (category, id, type = "webp") => `${category.folder}/${itemOf(category.id, id).file ?? category.prefix + id}.${type}`;
 
   function piece(category) {
     const el = document.createElement("span");
@@ -80,6 +84,10 @@
 
   /* ---------- changing the outfit ---------- */
 
+  // Some shoes only go with their own belt.
+  const goesWith = (shoes, belt) => !config.onlyMatchingBelt.includes(shoes) || config.beltForShoes[shoes] === belt;
+  const random = (list) => list[Math.floor(Math.random() * list.length)].id;
+
   // The belt follows the shoes unless it is locked.
   function matchBelt() {
     const belt = config.beltForShoes[outfit.shoes];
@@ -89,8 +97,20 @@
   function step(category, direction) {
     const { items } = category;
     if (items.length < 2) return;
-    const at = items.findIndex((i) => i.id === outfit[category.id]);
-    outfit[category.id] = items[(at + direction + items.length) % items.length].id;
+    let at = items.findIndex((i) => i.id === outfit[category.id]);
+    const move = () => { at = (at + direction + items.length) % items.length; return items[at]; };
+    let item = move();
+    if (category.id === "belt" && config.onlyMatchingBelt.includes(outfit.shoes)) {
+      const belt = itemOf("belt", outfit.belt).name.toLowerCase();
+      return toast(`These shoes only go with the ${belt} belt`);
+    }
+    if (category.id === "shoes" && locked.has("belt")) {
+      while (!goesWith(item.id, outfit.belt)) {
+        toast(`Skipped ${item.name.toLowerCase()}: unlock the belt to wear them`);
+        item = move();
+      }
+    }
+    outfit[category.id] = item.id;
     if (category.id === "shoes") matchBelt();
     render(direction);
   }
@@ -98,13 +118,22 @@
   function shuffle() {
     const before = copy(outfit);
     const free = categories.filter((c) => !locked.has(c.id));
-    // With unlocked shoes the belt follows them, so it isn't drawn at random.
-    const drawn = free.filter((c) => c.id !== "belt" || locked.has("shoes"));
-    if (!drawn.some((c) => c.items.length > 1)) return toast("Everything is locked");
-    do {
-      for (const c of drawn) outfit[c.id] = c.items[Math.floor(Math.random() * c.items.length)].id;
-      if (!locked.has("shoes")) matchBelt();
-    } while (drawn.some((c) => c.items.length > 1) && drawn.every((c) => outfit[c.id] === before[c.id]));
+    if (!free.length) return toast("Everything is locked");
+    // Try again if the draw changed nothing. A few outfits can't change: black
+    // shoes locked with only the belt free, for example.
+    for (let tries = 0; tries < 50 && same(outfit, before); tries++) {
+      for (const c of free) {
+        if (c.id === "belt") continue;
+        const allowed = c.id === "shoes" && locked.has("belt") ? c.items.filter((i) => goesWith(i.id, outfit.belt)) : c.items;
+        outfit[c.id] = random(allowed);
+      }
+      // The belt is random only when the shoes are locked or go with any belt.
+      if (!locked.has("belt")) {
+        outfit.belt = random(byId.belt.items.filter((i) => goesWith(outfit.shoes, i.id)));
+        if (!locked.has("shoes")) matchBelt();
+      }
+    }
+    if (same(outfit, before)) return toast("Nothing else goes with the locked items");
     render(1);
   }
 
@@ -117,10 +146,10 @@
   function readUrl() {
     const params = new URLSearchParams(location.search);
     for (const c of categories) {
-      const id = params.get(c.id);
+      const id = current(c.id, params.get(c.id));
       outfit[c.id] = itemOf(c.id, id) ? id : c.items[0].id;
     }
-    if (!itemOf("belt", params.get("belt"))) matchBelt();
+    if (!itemOf("belt", params.get("belt")) || !goesWith(outfit.shoes, outfit.belt)) matchBelt();
   }
 
   /* ---------- drawing ---------- */
