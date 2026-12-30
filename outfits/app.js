@@ -71,6 +71,12 @@
     }
     addImage();
     el.append(mover);
+    if (category.swipeBottom) {
+      const area = document.createElement("span");
+      area.className = "swipe-area";
+      area.style.setProperty("--height", category.swipeBottom - category.position.top);
+      el.append(area);
+    }
     return el;
   }
 

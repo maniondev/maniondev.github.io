@@ -9,7 +9,7 @@
 window.OUTFITS = {
   // Every measurement is a multiple of W, the rendered width of the full shirt
   // image. `left` is measured from the shirt image's left edge.
-  stageHeight: 2.52,
+  stageHeight: 2.445,
 
   // Order here is the order of the controls. `layer` is the stacking
   // order: untucked, the shirt covers the belt and pants; tucked, they cover it.
@@ -62,6 +62,8 @@ window.OUTFITS = {
       image: [1000, 2000],
       position: { width: 0.67, left: 0.17, top: 0.98 },
       layer: { untucked: 2, tucked: 2 },
+      // Swipes below this height go to the shoes, which sit behind the hems.
+      swipeBottom: 2.19,
       items: [
         { id: "khaki", name: "Khaki" },
         { id: "stone", name: "Stone" },
@@ -80,12 +82,12 @@ window.OUTFITS = {
       folder: "shoes",
       prefix: "shoe-",
       image: [1600, 800],
-      position: { width: 0.46, left: 0.262, top: 2.268 },
+      position: { width: 0.46, left: 0.262, top: 2.192 },
       // A second copy behind the first, offset by these multiples of W. The
       // offset is the distance between the pant legs, so each shoe opening
       // sits under its own leg.
       behind: { left: 0.309, top: 0 },
-      layer: { untucked: 5, tucked: 5 },
+      layer: { untucked: 1, tucked: 1 },
       items: [
         { id: "tan-square-toe-derby", name: "Tan square toe derby" },
         { id: "cognac-cap-toe-derby", name: "Cognac cap toe derby" },

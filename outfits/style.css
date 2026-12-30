@@ -6,7 +6,7 @@
   /* White in both color schemes: tan hides the oat and stone items, dark hides charcoal. */
   --backdrop: #FFFFFF;
   --side: 140px;
-  --w: min(max((100svh - 166px) / var(--stage-height, 2.52), 150px), 100vw - var(--side) - 70px, 360px);
+  --w: min(max((100svh - 166px) / var(--stage-height, 2.445), 150px), 100vw - var(--side) - 70px, 360px);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -33,6 +33,8 @@ header p { font-size: 13px; color: var(--soft); }
 .piece { position: absolute; left: calc(var(--w) * var(--left)); top: calc(var(--w) * var(--top)); width: calc(var(--w) * var(--width)); z-index: var(--untucked); }
 .tucked .piece { z-index: var(--tucked); }
 .tucked .mover { clip-path: inset(-100% -100% var(--tucked-cut, -100%) -100%); }
+.piece:has(.swipe-area) { pointer-events: none; }
+.swipe-area { position: absolute; inset: 0 0 auto; height: calc(var(--w) * var(--height)); pointer-events: auto; }
 .mover { position: relative; display: block; }
 .piece img { position: relative; display: block; width: 100%; height: auto; }
 .piece .behind { position: absolute; left: calc(var(--w) * var(--left)); top: calc(var(--w) * var(--top)); }
