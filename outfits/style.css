@@ -29,6 +29,18 @@ header p { font-size: 13px; color: var(--soft); }
 
 .board { display: flex; gap: 12px; }
 .backdrop { background: var(--backdrop); border: 1px solid var(--line); border-radius: 14px; padding: 12px; overflow: hidden; }
+.backdrop { position: relative; }
+.expand { --size: 26px; position: absolute; right: 0; bottom: 0; z-index: 1; width: 44px; height: 44px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 5px; border: 0; background: none !important; color: #FFF; }
+/* The visible button is smaller than the tap area, to keep clear of the shoe. */
+.expand svg { padding: 5px; box-sizing: border-box; border-radius: 8px; background: rgb(31 26 20 / .3); }
+.expand:hover svg { background: rgb(31 26 20 / .5); }
+.expand svg { width: var(--size); height: var(--size); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.expand .shut, .full .expand .open { display: none; }
+.full .expand .shut { display: block; }
+.backdrop.full { --w: min((100dvh - 32px) / var(--stage-height), (100vw - 32px) / 1.02); position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0; }
+.full .expand { --size: 38px; width: 60px; height: 60px; padding: 10px; }
+.full .expand svg { padding: 9px; border-radius: 10px; }
+body:has(.full) { overflow: hidden; }
 .stage { position: relative; isolation: isolate; width: var(--w); height: calc(var(--w) * var(--stage-height)); }
 .piece { position: absolute; left: calc(var(--w) * var(--left)); top: calc(var(--w) * var(--top)); width: calc(var(--w) * var(--width)); z-index: var(--untucked); }
 .tucked .piece { z-index: var(--tucked); }
@@ -76,6 +88,6 @@ h2 { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
 .wear .names { font-size: 14px; line-height: 1.4; }
 .remove { flex: none; height: 40px; padding: 0 10px; font-size: 13px; color: var(--soft); background: none; border: 1px solid transparent; border-radius: 8px; }
 
-.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px; font-size: 14px; background: var(--ink); color: var(--bg); visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
+.toast { position: fixed; z-index: 20; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px; font-size: 14px; background: var(--ink); color: var(--bg); visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
 .toast.show { visibility: visible; opacity: 1; }
 .toast button { background: none !important; border: 0; font-weight: 600; text-decoration: underline; padding: 4px; }

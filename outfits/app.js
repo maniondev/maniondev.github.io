@@ -371,6 +371,18 @@
     else setHistory([{ date: today(), outfit: keep({ ...outfit, tucked }) }, ...history], "Logged for today");
   };
 
+  function fullScreen(on) {
+    $("backdrop").classList.toggle("full", on);
+    $("expand").setAttribute("aria-expanded", on);
+    $("expand").setAttribute("aria-label", on ? "Close full screen" : "Full screen");
+  }
+  const isFull = () => $("backdrop").classList.contains("full");
+  $("expand").onclick = () => fullScreen(!isFull());
+  $("backdrop").addEventListener("click", (e) => {
+    if (isFull() && (e.target === $("backdrop") || e.target === $("stage"))) fullScreen(false);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fullScreen(false); });
+
   readUrl();
   render();
 
