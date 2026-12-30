@@ -36,6 +36,21 @@ window.OUTFITS = {
       ]
     },
     {
+      id: "belt",
+      label: "Belt",
+      folder: "belts",
+      prefix: "belt-",
+      image: [1200, 500],
+      position: { width: 0.42, left: 0.295, top: 1.03 },
+      layer: 3,
+      items: [
+        { id: "tan", name: "Tan" },
+        { id: "dark-brown", name: "Dark brown" },
+        { id: "black", name: "Black" },
+        { id: "grey", name: "Grey" }
+      ]
+    },
+    {
       id: "pants",
       label: "Pants",
       folder: "pants",
@@ -73,21 +88,6 @@ window.OUTFITS = {
         { id: "dark-brown-cap-toe-oxford", name: "Dark brown cap toe oxford" },
         { id: "black-plain-toe-derby", name: "Black plain toe derby" },
         { id: "grey-knit-oxford", name: "Grey knit oxford" }
-      ]
-    },
-    {
-      id: "belt",
-      label: "Belt",
-      folder: "belts",
-      prefix: "belt-",
-      image: [1200, 500],
-      position: { width: 0.42, left: 0.295, top: 1.03 },
-      layer: 3,
-      items: [
-        { id: "tan", name: "Tan" },
-        { id: "dark-brown", name: "Dark brown" },
-        { id: "black", name: "Black" },
-        { id: "grey", name: "Grey" }
       ]
     }
   ],
