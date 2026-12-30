@@ -5,8 +5,9 @@
   --solid: #4A2A14; --on-solid: #FAF6EE;
   /* White in both color schemes: tan hides the oat and stone items, dark hides charcoal. */
   --backdrop: #FFFFFF;
-  --side: 140px;
-  --w: min(max((100svh - 166px) / var(--stage-height, 2.445), 150px), 100vw - var(--side) - 70px, 360px);
+  --side: 100px;
+  /* The picture is as large as fits with everything else on one screen. */
+  --w: min((100svh - 108px) / var(--stage-height, 2.445), 100vw - var(--side) - 70px, 420px);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -22,10 +23,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; b
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
 
-main { width: fit-content; max-width: 100%; margin: 0 auto; padding: 0 16px 48px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; }
-h1 { font-size: 20px; font-weight: 680; letter-spacing: -0.02em; }
-header p { font-size: 13px; color: var(--soft); }
+main { width: fit-content; max-width: 100%; margin: 0 auto; padding: 12px 16px; }
+h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .board { display: flex; gap: 12px; }
 .backdrop { background: var(--backdrop); border: 1px solid var(--line); border-radius: 14px; padding: 12px; overflow: hidden; }
@@ -62,31 +61,43 @@ body:has(.full) { overflow: hidden; }
 .control .name { font-size: 15px; font-weight: 500; line-height: 1.2; margin: 2px 0 6px; }
 .tag { display: inline-block; font-size: 12px; font-weight: 600; line-height: 1; padding: 3px 6px; border-radius: 6px; background: var(--hover); border: 1px solid var(--line-strong); vertical-align: 1px; }
 .buttons { display: flex; gap: 4px; }
-.buttons button { width: 44px; height: 40px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.buttons button { flex: 1; height: 40px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
 .buttons button:disabled { opacity: .4; cursor: default; }
 .buttons svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.lock .shut, .lock[aria-pressed="true"] .open { display: none; }
-.lock[aria-pressed="true"] .shut { display: block; }
 
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-@media (min-width: 480px) { .actions { grid-template-columns: repeat(4, 1fr); } }
+.actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
 .actions button { height: 44px; font-size: 14px; font-weight: 500; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 [aria-pressed="true"] { background: var(--solid) !important; border-color: var(--solid) !important; color: var(--on-solid); }
 @media (hover: hover) {
   button:not(:disabled):hover { background: var(--hover); border-color: var(--line-strong); }
 }
 
-section { margin-top: 32px; width: 0; min-width: 100%; }
-h2 { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+dialog { margin: auto; width: min(480px, 100vw - 24px); max-width: none; max-height: calc(100dvh - 24px); border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--ink); overflow: hidden; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+.sheet { display: flex; flex-direction: column; max-height: calc(100dvh - 26px); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 10px 16px; }
+.sheet-head button { height: 44px; padding: 0 14px; font-size: 14px; font-weight: 500; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.sheet .outfits { overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 16px; }
+h2 { font-size: 18px; font-weight: 600; }
 .outfits { list-style: none; }
 .outfits li { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; margin-bottom: 8px; padding: 8px; }
 .outfits .empty { border: 0; background: none; padding: 0; font-size: 14px; color: var(--soft); }
 .wear { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 0; border-radius: 8px; }
 .mini { --w: 34px; position: relative; flex: none; width: 46px; height: calc(var(--w) * var(--stage-height) + 12px); background: var(--backdrop); border-radius: 8px; padding: 6px; }
 .mini > span { position: relative; isolation: isolate; display: block; }
-.wear b { display: block; font-size: 14px; font-weight: 600; margin-bottom: 2px; }
 .wear .names { font-size: 14px; line-height: 1.4; }
 .remove { flex: none; height: 40px; padding: 0 10px; font-size: 13px; color: var(--soft); background: none; border: 1px solid transparent; border-radius: 8px; }
+
+/* Short screens: tighter controls, in two columns when the phone is sideways. */
+@media (max-height: 560px) {
+  .control { padding: 2px 0; }
+  .control .name { font-size: 14px; margin: 1px 0 3px; }
+  .buttons button { height: 34px; }
+}
+@media (max-height: 460px) and (min-width: 480px) {
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; width: 320px; }
+  .control:nth-child(2) { border-top: 0; }
+}
 
 .toast { position: fixed; z-index: 20; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px; font-size: 14px; background: var(--ink); color: var(--bg); visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
 .toast.show { visibility: visible; opacity: 1; }

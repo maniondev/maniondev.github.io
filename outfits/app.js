@@ -7,7 +7,6 @@
 
   const outfit = {};
   let tucked = false;
-  const locked = new Set();
   const views = {};
   document.documentElement.style.setProperty("--stage-height", config.stageHeight);
 
@@ -24,9 +23,7 @@
     catch { toast("This browser won't let the page save"); return false; }
   }
   const FAVORITES = "outfits.favorites";
-  const HISTORY = "outfits.history";
   let favorites = load(FAVORITES); // [outfit]
-  let history = load(HISTORY);     // [{ date, outfit }], newest first
 
   // Two outfits are the same when their items are, tucked in or not.
   const same = (a, b) => categories.every((c) => a[c.id] === b[c.id]);
@@ -36,7 +33,6 @@
   const complete = (o) => o && categories.every((c) => itemOf(c.id, o[c.id]));
 
   favorites = favorites.filter(Boolean).map(keep);
-  history = history.filter((h) => h?.outfit).map((h) => ({ ...h, outfit: keep(h.outfit) }));
 
   /* ---------- images ---------- */
 
@@ -102,52 +98,32 @@
   const goesWith = (shoes, belt) => !config.onlyMatchingBelt.includes(shoes) || config.beltForShoes[shoes] === belt;
   const random = (list) => list[Math.floor(Math.random() * list.length)].id;
 
-  // The belt follows the shoes unless it is locked.
+  // The belt follows the shoes.
   function matchBelt() {
     const belt = config.beltForShoes[outfit.shoes];
-    if (!locked.has("belt") && itemOf("belt", belt)) outfit.belt = belt;
+    if (itemOf("belt", belt)) outfit.belt = belt;
   }
 
   function step(category, direction) {
     const { items } = category;
     if (items.length < 2) return;
-    let at = items.findIndex((i) => i.id === outfit[category.id]);
-    const move = () => { at = (at + direction + items.length) % items.length; return items[at]; };
-    let item = move();
     if (category.id === "belt" && config.onlyMatchingBelt.includes(outfit.shoes)) {
       const belt = itemOf("belt", outfit.belt).name.toLowerCase();
       return toast(`These shoes only go with the ${belt} belt`);
     }
-    if (category.id === "shoes" && locked.has("belt")) {
-      while (!goesWith(item.id, outfit.belt)) {
-        toast(`Skipped ${item.name.toLowerCase()}: unlock the belt to wear them`);
-        item = move();
-      }
-    }
-    outfit[category.id] = item.id;
+    const at = items.findIndex((i) => i.id === outfit[category.id]);
+    outfit[category.id] = items[(at + direction + items.length) % items.length].id;
     if (category.id === "shoes") matchBelt();
     render(direction);
   }
 
   function shuffle() {
     const before = copy(outfit);
-    const free = categories.filter((c) => !locked.has(c.id));
-    if (!free.length) return toast("Everything is locked");
-    // Try again if the draw changed nothing. A few outfits can't change: black
-    // shoes locked with only the belt free, for example.
-    for (let tries = 0; tries < 50 && same(outfit, before); tries++) {
-      for (const c of free) {
-        if (c.id === "belt") continue;
-        const allowed = c.id === "shoes" && locked.has("belt") ? c.items.filter((i) => goesWith(i.id, outfit.belt)) : c.items;
-        outfit[c.id] = random(allowed);
-      }
-      // The belt is random only when the shoes are locked or go with any belt.
-      if (!locked.has("belt")) {
-        outfit.belt = random(byId.belt.items.filter((i) => goesWith(outfit.shoes, i.id)));
-        if (!locked.has("shoes")) matchBelt();
-      }
+    while (same(outfit, before)) {
+      for (const c of categories) outfit[c.id] = random(c.items);
+      // The random belt stays only when the shoes go with any belt.
+      matchBelt();
     }
-    if (same(outfit, before)) return toast("Nothing else goes with the locked items");
     render(1);
   }
 
@@ -155,7 +131,7 @@
     Object.assign(outfit, copy(saved));
     tucked = saved.tucked;
     render(1);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("favorites-dialog").close();
   }
 
   function readUrl() {
@@ -195,22 +171,11 @@
     $("tuck").setAttribute("aria-pressed", tucked);
     const params = new URLSearchParams(copy(outfit));
     if (tucked) params.set("tuck", "in");
-    window.history.replaceState(null, "", `?${params}${location.hash}`);
+    history.replaceState(null, "", `?${params}${location.hash}`);
     renderSaved();
   }
 
-  const today = () => {
-    const d = new Date();
-    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
-  };
-  const pretty = (date) => {
-    if (date === today()) return "Today";
-    const d = new Date(`${date}T12:00`);
-    const year = d.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
-    return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year });
-  };
-
-  function row(saved, date, onRemove) {
+  function row(saved, onRemove) {
     const li = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
@@ -226,7 +191,6 @@
     }
     mini.append(inner);
     const text = document.createElement("span");
-    if (date) text.append(Object.assign(document.createElement("b"), { textContent: pretty(date) }));
     const names = categories.map((c) => {
       const item = itemOf(c.id, saved[c.id]);
       return [item.name, c.id !== "shoes" && c.label.toLowerCase(), item.pending && "(pending)"].filter(Boolean).join(" ");
@@ -239,28 +203,19 @@
     return li;
   }
 
-  // The lists are rebuilt only when saved data changes, not on every swipe.
-  let drawn = {};
-  function fill(id, source, rows, empty) {
-    if (drawn[id] === source) return;
-    drawn[id] = source;
-    const list = rows();
-    if (!list.length) list.push(Object.assign(document.createElement("li"), { className: "empty", textContent: empty }));
-    $(id).replaceChildren(...list);
-  }
-
   const favoriteNow = () => favorites.find((f) => same(f, outfit));
-  const wornToday = () => history.find((h) => h.date === today() && same(h.outfit, outfit));
 
+  // The list is rebuilt only when favorites change, not on every swipe.
+  let drawn;
   function renderSaved() {
-    $("favorite").setAttribute("aria-pressed", !!favoriteNow());
-    $("wore").setAttribute("aria-pressed", !!wornToday());
-    const last = history.find((h) => same(h.outfit, outfit));
-    $("last-worn").textContent = last ? `Last worn: ${pretty(last.date)}` : "Not worn yet";
-    fill("favorites", favorites, () => favorites.filter(complete).map((f) => row(f, null, () => setFavorites(favorites.filter((x) => x !== f), "Favorite removed"))),
-      "Tap Favorite to keep an outfit here.");
-    fill("history", history, () => history.filter((h) => complete(h.outfit)).map((h) => row(h.outfit, h.date, () => setHistory(history.filter((x) => x !== h), "Removed from history"))),
-      "Tap Wore today to log an outfit.");
+    const saved = !!favoriteNow();
+    $("save").setAttribute("aria-pressed", saved);
+    $("save").textContent = saved ? "Saved" : "Save";
+    if (drawn === favorites) return;
+    drawn = favorites;
+    const rows = favorites.filter(complete).map((f) => row(f, () => setFavorites(favorites.filter((x) => x !== f), "Favorite removed")));
+    if (!rows.length) rows.push(Object.assign(document.createElement("li"), { className: "empty", textContent: "Tap Save to keep an outfit here." }));
+    $("favorites").replaceChildren(...rows);
   }
 
   function setFavorites(next, message) {
@@ -270,17 +225,11 @@
     renderSaved();
     toast(message, () => setFavorites(before, "Undone"));
   }
-  function setHistory(next, message) {
-    const before = history;
-    if (!save(HISTORY, next)) return;
-    history = next;
-    renderSaved();
-    toast(message, () => setHistory(before, "Undone"));
-  }
-
   let toastTimer;
   function toast(message, undo) {
     const el = $("toast");
+    // An open pop-up covers everything outside it, so the message goes inside.
+    ($("favorites-dialog").open ? $("favorites-dialog") : document.body).append(el);
     el.replaceChildren(message);
     if (undo && message !== "Undone") {
       el.append(Object.assign(document.createElement("button"), { type: "button", textContent: "Undo", onclick: undo }));
@@ -320,9 +269,7 @@
 
   const icons = {
     previous: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
-    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
-    lock: '<svg class="open" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/></svg>' +
-      '<svg class="shut" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
   };
 
   for (const c of categories) {
@@ -342,34 +289,26 @@
       <div class="buttons">
         <button type="button" class="previous" aria-label="Previous ${what}">${icons.previous}</button>
         <button type="button" class="next" aria-label="Next ${what}">${icons.next}</button>
-        <button type="button" class="lock" aria-label="Lock ${what}" aria-pressed="false">${icons.lock}</button>
       </div>`;
     const find = (name) => box.querySelector(`.${name}`);
     find("previous").onclick = () => step(c, -1);
     find("next").onclick = () => step(c, 1);
     find("previous").disabled = find("next").disabled = c.items.length < 2;
-    find("lock").onclick = (e) => {
-      if (!locked.delete(c.id)) locked.add(c.id);
-      e.currentTarget.setAttribute("aria-pressed", locked.has(c.id));
-    };
     $("controls").append(box);
     views[c.id] = { piece: el, name: find("name"), count: find("count") };
   }
 
   $("shuffle").onclick = shuffle;
   $("tuck").onclick = () => { tucked = !tucked; render(); };
-  $("favorite").onclick = () => {
+  $("save").onclick = () => {
     const saved = favoriteNow();
     if (saved) setFavorites(favorites.filter((f) => f !== saved), "Favorite removed");
     else setFavorites([keep({ ...outfit, tucked }), ...favorites], "Added to favorites");
   };
-  $("wore").onclick = () => {
-    const pending = categories.map((c) => ({ c, item: itemOf(c.id, outfit[c.id]) })).find(({ item }) => item.pending);
-    if (pending) return toast(`You haven't bought the ${pending.item.name.toLowerCase()} ${pending.c.label.toLowerCase()} yet`);
-    const worn = wornToday();
-    if (worn) setHistory(history.filter((h) => h !== worn), "Removed from history");
-    else setHistory([{ date: today(), outfit: keep({ ...outfit, tucked }) }, ...history], "Logged for today");
-  };
+  const dialog = $("favorites-dialog");
+  $("open-favorites").onclick = () => dialog.showModal();
+  $("close-favorites").onclick = () => dialog.close();
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
 
   function fullScreen(on) {
     $("backdrop").classList.toggle("full", on);

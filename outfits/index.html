@@ -15,10 +15,7 @@
 </head>
 <body>
 <main>
-  <header>
-    <h1>Outfits</h1>
-    <p id="last-worn"></p>
-  </header>
+  <h1>Outfits</h1>
 
   <div class="board">
     <div class="backdrop" id="backdrop">
@@ -34,19 +31,21 @@
   <div class="actions">
     <button type="button" id="shuffle">Shuffle</button>
     <button type="button" id="tuck" aria-pressed="false">Tuck in</button>
-    <button type="button" id="favorite" aria-pressed="false">Favorite</button>
-    <button type="button" id="wore" aria-pressed="false">Wore today</button>
+    <button type="button" id="save" aria-pressed="false">Save</button>
+    <button type="button" id="open-favorites">Favorites</button>
   </div>
-
-  <section>
-    <h2>Favorites</h2>
-    <ul class="outfits" id="favorites"></ul>
-  </section>
-  <section>
-    <h2>Wear history</h2>
-    <ul class="outfits" id="history"></ul>
-  </section>
 </main>
+
+<dialog id="favorites-dialog" aria-labelledby="favorites-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="favorites-title">Favorites</h2>
+      <button type="button" id="close-favorites">Close</button>
+    </div>
+    <ul class="outfits" id="favorites"></ul>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status"></div>
 <noscript>This page needs JavaScript.</noscript>
 </body>

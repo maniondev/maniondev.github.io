@@ -4,7 +4,7 @@
 // category's items, and run `python3 outfits/tools/make_webp.py`.
 // An item's file is the category prefix plus its id, unless it sets `file`.
 // `pending: true` marks an item that hasn't been bought yet. It shows with a
-// Pending tag and can't be logged as worn. Delete the flag once it's bought.
+// Pending tag. Delete the flag once it's bought.
 // `ready: false` keeps an item off the page until its PNG has been added.
 window.OUTFITS = {
   // Every measurement is a multiple of W, the rendered width of the full shirt
@@ -98,8 +98,8 @@ window.OUTFITS = {
     }
   ],
 
-  // Changing shoes switches to this belt unless the belt is locked. Shoes not
-  // listed here go with any belt, so the belt stays as it is.
+  // Changing shoes switches to this belt. Shoes not listed here go with any
+  // belt, so the belt stays as it is.
   beltForShoes: {
     "tan-square-toe-derby": "tan",
     "cognac-cap-toe-derby": "tan",
