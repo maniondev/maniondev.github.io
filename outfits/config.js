@@ -41,7 +41,7 @@ window.OUTFITS = {
       folder: "belts",
       prefix: "belt-",
       image: [1200, 500],
-      position: { width: 0.42, left: 0.295, top: 1.03 },
+      position: { width: 0.565, left: 0.222, top: 0.982 },
       layer: 3,
       items: [
         { id: "tan", name: "Tan" },
