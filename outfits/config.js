@@ -6,7 +6,7 @@
 window.OUTFITS = {
   // Every measurement is a multiple of W, the rendered width of the full shirt
   // image. `left` is measured from the shirt image's left edge.
-  stageHeight: 2.62,
+  stageHeight: 2.52,
 
   // Order here is the order of the controls. `layer` is the stacking order.
   categories: [
@@ -52,14 +52,16 @@ window.OUTFITS = {
       folder: "shoes",
       prefix: "shoe-",
       image: [1600, 800],
-      position: { width: 0.52, left: 0.14, top: 2.3 },
-      // A second copy behind the first, offset by these multiples of W.
-      behind: { left: 0.2, top: -0.03 },
+      position: { width: 0.46, left: 0.262, top: 2.268 },
+      // A second copy behind the first, offset by these multiples of W. The
+      // offset is the distance between the pant legs, so each shoe opening
+      // sits under its own leg.
+      behind: { left: 0.309, top: 0 },
       layer: 3,
       items: [
-        { id: "tan-square-toe-derby", name: "Tan square toe derby", ready: false },
+        { id: "tan-square-toe-derby", name: "Tan square toe derby" },
         { id: "cognac-cap-toe-derby", name: "Cognac cap toe derby" },
-        { id: "dark-brown-cap-toe-oxford", name: "Dark brown cap toe oxford", ready: false }
+        { id: "dark-brown-cap-toe-oxford", name: "Dark brown cap toe oxford" }
       ]
     },
     {
@@ -68,13 +70,13 @@ window.OUTFITS = {
       folder: "belts",
       prefix: "belt-",
       image: [1200, 500],
-      position: { width: 0.42, left: 0.58, top: 1.03 },
+      position: { width: 0.42, left: 0.295, top: 1.03 },
       layer: 3,
       items: [
         { id: "tan", name: "Tan" },
-        { id: "dark-brown", name: "Dark brown", ready: false },
-        { id: "black", name: "Black", ready: false },
-        { id: "grey", name: "Grey", ready: false }
+        { id: "dark-brown", name: "Dark brown" },
+        { id: "black", name: "Black" },
+        { id: "grey", name: "Grey" }
       ]
     }
   ],
