@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outfits</title>
+<meta name="description" content="Mix and match shirts, pants, shoes and belts.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="config.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Outfits</h1>
+    <p id="last-worn"></p>
+  </header>
+
+  <div class="board">
+    <div class="backdrop"><div class="stage" id="stage"></div></div>
+    <div class="controls" id="controls"></div>
+  </div>
+
+  <div class="actions">
+    <button type="button" id="shuffle">Shuffle</button>
+    <button type="button" id="favorite" aria-pressed="false">Favorite</button>
+    <button type="button" id="wore" aria-pressed="false">Wore today</button>
+  </div>
+
+  <section>
+    <h2>Favorites</h2>
+    <ul class="outfits" id="favorites"></ul>
+  </section>
+  <section>
+    <h2>Wear history</h2>
+    <ul class="outfits" id="history"></ul>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>

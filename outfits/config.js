@@ -1,0 +1,86 @@
+// Everything about the wardrobe that might change lives here.
+//
+// To add an item: put its PNG in the category folder, add a line to that
+// category's items, and run `python3 outfits/tools/make_webp.py`.
+// `ready: false` keeps an item off the page until its PNG has been added.
+window.OUTFITS = {
+  // Every measurement is a multiple of W, the rendered width of the full shirt
+  // image. `left` is measured from the shirt image's left edge.
+  stageHeight: 2.62,
+
+  // Order here is the order of the controls. `layer` is the stacking order.
+  categories: [
+    {
+      id: "shirt",
+      label: "Shirt",
+      folder: "shirts",
+      prefix: "polo-",
+      image: [1200, 1340],
+      position: { width: 1, left: 0, top: 0 },
+      layer: 2,
+      items: [
+        { id: "adriatic", name: "Adriatic" },
+        { id: "charcoal", name: "Charcoal" },
+        { id: "jungle", name: "Jungle" },
+        { id: "mist", name: "Mist" },
+        { id: "oat", name: "Oat" },
+        { id: "steel-blue", name: "Steel blue" },
+        { id: "sunset", name: "Sunset" },
+        { id: "vanilla", name: "Vanilla" }
+      ]
+    },
+    {
+      id: "pants",
+      label: "Pants",
+      folder: "pants",
+      prefix: "pants-",
+      image: [1000, 2000],
+      position: { width: 0.67, left: 0.17, top: 0.98 },
+      layer: 1,
+      items: [
+        { id: "khaki", name: "Khaki" },
+        { id: "stone", name: "Stone" },
+        { id: "brown", name: "Brown" },
+        { id: "grey", name: "Grey" },
+        { id: "navy", name: "Navy" },
+        { id: "dark-navy", name: "Dark navy" }
+      ]
+    },
+    {
+      id: "shoes",
+      label: "Shoes",
+      folder: "shoes",
+      prefix: "shoe-",
+      image: [1600, 800],
+      position: { width: 0.52, left: 0, top: 2.34 },
+      layer: 3,
+      items: [
+        { id: "tan-square-toe-derby", name: "Tan square toe derby", ready: false },
+        { id: "cognac-cap-toe-derby", name: "Cognac cap toe derby" },
+        { id: "dark-brown-cap-toe-oxford", name: "Dark brown cap toe oxford", ready: false }
+      ]
+    },
+    {
+      id: "belt",
+      label: "Belt",
+      folder: "belts",
+      prefix: "belt-",
+      image: [1200, 500],
+      position: { width: 0.42, left: 0.58, top: 2.42 },
+      layer: 3,
+      items: [
+        { id: "tan", name: "Tan" },
+        { id: "dark-brown", name: "Dark brown", ready: false },
+        { id: "black", name: "Black", ready: false },
+        { id: "grey", name: "Grey", ready: false }
+      ]
+    }
+  ],
+
+  // Changing shoes switches to this belt unless the belt is locked.
+  beltForShoes: {
+    "tan-square-toe-derby": "tan",
+    "cognac-cap-toe-derby": "tan",
+    "dark-brown-cap-toe-oxford": "dark-brown"
+  }
+};
