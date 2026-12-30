@@ -52,7 +52,9 @@ window.OUTFITS = {
       folder: "shoes",
       prefix: "shoe-",
       image: [1600, 800],
-      position: { width: 0.52, left: 0, top: 2.34 },
+      position: { width: 0.52, left: 0.14, top: 2.3 },
+      // A second copy behind the first, offset by these multiples of W.
+      behind: { left: 0.2, top: -0.03 },
       layer: 3,
       items: [
         { id: "tan-square-toe-derby", name: "Tan square toe derby", ready: false },
@@ -66,7 +68,7 @@ window.OUTFITS = {
       folder: "belts",
       prefix: "belt-",
       image: [1200, 500],
-      position: { width: 0.42, left: 0.58, top: 2.42 },
+      position: { width: 0.42, left: 0.58, top: 1.03 },
       layer: 3,
       items: [
         { id: "tan", name: "Tan" },

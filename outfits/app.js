@@ -41,24 +41,36 @@
     el.dataset.category = category.id;
     for (const key of ["width", "left", "top"]) el.style.setProperty(`--${key}`, category.position[key]);
     el.style.zIndex = category.layer;
-    const img = document.createElement("img");
-    [img.width, img.height] = category.image;
-    img.draggable = false;
-    img.alt = "";
-    el.append(img);
+    // Swipes and transitions move this wrapper, so a pair of shoes stays together.
+    const mover = document.createElement("span");
+    mover.className = "mover";
+    const addImage = () => {
+      const img = document.createElement("img");
+      [img.width, img.height] = category.image;
+      img.draggable = false;
+      img.alt = "";
+      mover.append(img);
+      return img;
+    };
+    if (category.behind) {
+      const img = addImage();
+      img.className = "behind";
+      for (const key of ["left", "top"]) img.style.setProperty(`--${key}`, category.behind[key]);
+    }
+    addImage();
+    el.append(mover);
     return el;
   }
 
   // Loads the WebP, or the PNG if there isn't one, then shows it once decoded.
   async function show(el, category, id) {
-    const img = el.firstChild;
     el.dataset.want = id;
     for (const type of ["webp", "png"]) {
       const next = new Image();
       next.src = srcOf(category, id, type);
       try { await next.decode(); } catch { continue; }
       if (el.dataset.want !== id) return false;
-      img.src = next.src;
+      for (const img of el.querySelectorAll("img")) img.src = next.src;
       el.classList.remove("missing");
       return true;
     }
@@ -124,7 +136,7 @@
       const item = itemOf(c.id, id);
       view.name.textContent = item.name;
       view.count.textContent = `${c.items.indexOf(item) + 1} of ${c.items.length}`;
-      view.piece.firstChild.alt = `${item.name} ${c.label.toLowerCase()}`;
+      view.piece.querySelector("img:last-child").alt = `${item.name} ${c.label.toLowerCase()}`;
       show(view.piece, c, id).then((ok) => {
         if (!ok || !direction || calm.matches) return;
         view.piece.firstChild.animate(
@@ -228,11 +240,11 @@
   /* ---------- controls ---------- */
 
   function swipe(el, category) {
-    const img = el.firstChild;
+    const mover = el.firstChild;
     let start = null;
     const settle = (x) => {
-      img.style.transform = "";
-      if (x && !calm.matches) img.animate([{ transform: `translateX(${x}px)` }, { transform: "none" }], 150);
+      mover.style.transform = "";
+      if (x && !calm.matches) mover.animate([{ transform: `translateX(${x}px)` }, { transform: "none" }], 150);
     };
     el.addEventListener("pointerdown", (e) => {
       if (e.button || category.items.length < 2) return;
@@ -240,7 +252,7 @@
       el.setPointerCapture(e.pointerId);
     });
     el.addEventListener("pointermove", (e) => {
-      if (start !== null) img.style.transform = `translateX(${e.clientX - start}px)`;
+      if (start !== null) mover.style.transform = `translateX(${e.clientX - start}px)`;
     });
     el.addEventListener("pointerup", (e) => {
       if (start === null) return;

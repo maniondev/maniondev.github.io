@@ -31,7 +31,9 @@ header p { font-size: 13px; color: var(--soft); }
 .backdrop { background: var(--backdrop); border: 1px solid var(--line); border-radius: 14px; padding: 12px; overflow: hidden; }
 .stage { position: relative; width: var(--w); height: calc(var(--w) * var(--stage-height)); }
 .piece { position: absolute; left: calc(var(--w) * var(--left)); top: calc(var(--w) * var(--top)); width: calc(var(--w) * var(--width)); }
-.piece img { display: block; width: 100%; height: auto; }
+.mover { position: relative; display: block; }
+.piece img { position: relative; display: block; width: 100%; height: auto; }
+.piece .behind { position: absolute; left: calc(var(--w) * var(--left)); top: calc(var(--w) * var(--top)); filter: brightness(.82); }
 .stage .piece { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .stage .piece:active { cursor: grabbing; }
 .stage .piece.single { cursor: default; }
