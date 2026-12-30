@@ -29,8 +29,10 @@ header p { font-size: 13px; color: var(--soft); }
 
 .board { display: flex; gap: 12px; }
 .backdrop { background: var(--backdrop); border: 1px solid var(--line); border-radius: 14px; padding: 12px; overflow: hidden; }
-.stage { position: relative; width: var(--w); height: calc(var(--w) * var(--stage-height)); }
-.piece { position: absolute; left: calc(var(--w) * var(--left)); top: calc(var(--w) * var(--top)); width: calc(var(--w) * var(--width)); }
+.stage { position: relative; isolation: isolate; width: var(--w); height: calc(var(--w) * var(--stage-height)); }
+.piece { position: absolute; left: calc(var(--w) * var(--left)); top: calc(var(--w) * var(--top)); width: calc(var(--w) * var(--width)); z-index: var(--untucked); }
+.tucked .piece { z-index: var(--tucked); }
+.tucked .mover { clip-path: inset(-100% -100% var(--tucked-cut, -100%) -100%); }
 .mover { position: relative; display: block; }
 .piece img { position: relative; display: block; width: 100%; height: auto; }
 .piece .behind { position: absolute; left: calc(var(--w) * var(--left)); top: calc(var(--w) * var(--top)); }
@@ -52,8 +54,9 @@ header p { font-size: 13px; color: var(--soft); }
 .lock .shut, .lock[aria-pressed="true"] .open { display: none; }
 .lock[aria-pressed="true"] .shut { display: block; }
 
-.actions { display: flex; gap: 8px; margin-top: 12px; }
-.actions button { flex: 1; height: 44px; font-size: 14px; font-weight: 500; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+@media (min-width: 480px) { .actions { grid-template-columns: repeat(4, 1fr); } }
+.actions button { height: 44px; font-size: 14px; font-weight: 500; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 [aria-pressed="true"] { background: var(--solid) !important; border-color: var(--solid) !important; color: var(--on-solid); }
 @media (hover: hover) {
   button:not(:disabled):hover { background: var(--hover); border-color: var(--line-strong); }
@@ -66,7 +69,7 @@ h2 { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
 .outfits .empty { border: 0; background: none; padding: 0; font-size: 14px; color: var(--soft); }
 .wear { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 0; border-radius: 8px; }
 .mini { --w: 34px; position: relative; flex: none; width: 46px; height: calc(var(--w) * var(--stage-height) + 12px); background: var(--backdrop); border-radius: 8px; padding: 6px; }
-.mini > span { position: relative; display: block; }
+.mini > span { position: relative; isolation: isolate; display: block; }
 .wear b { display: block; font-size: 14px; font-weight: 600; margin-bottom: 2px; }
 .wear .names { font-size: 14px; line-height: 1.4; }
 .remove { flex: none; height: 40px; padding: 0 10px; font-size: 13px; color: var(--soft); background: none; border: 1px solid transparent; border-radius: 8px; }

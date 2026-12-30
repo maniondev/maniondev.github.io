@@ -11,7 +11,8 @@ window.OUTFITS = {
   // image. `left` is measured from the shirt image's left edge.
   stageHeight: 2.52,
 
-  // Order here is the order of the controls. `layer` is the stacking order.
+  // Order here is the order of the controls. `layer` is the stacking
+  // order: untucked, the shirt covers the belt and pants; tucked, they cover it.
   categories: [
     {
       id: "shirt",
@@ -20,7 +21,10 @@ window.OUTFITS = {
       prefix: "polo-",
       image: [1200, 1340],
       position: { width: 1, left: 0, top: 0 },
-      layer: 2,
+      layer: { untucked: 4, tucked: 1 },
+      // Tucked in, the shirt is cut off here, behind the belt, so its hem
+      // doesn't stick out past the hips.
+      tuckedBottom: 1.003,
       items: [
         { id: "adriatic", name: "Adriatic" },
         { id: "charcoal", name: "Charcoal" },
@@ -41,8 +45,8 @@ window.OUTFITS = {
       folder: "belts",
       prefix: "belt-",
       image: [1200, 500],
-      position: { width: 0.565, left: 0.222, top: 0.982 },
-      layer: 3,
+      position: { width: 0.565, left: 0.222, top: 0.9 },
+      layer: { untucked: 3, tucked: 3 },
       items: [
         { id: "tan", name: "Tan" },
         { id: "dark-brown", name: "Dark brown" },
@@ -57,7 +61,7 @@ window.OUTFITS = {
       prefix: "pants-",
       image: [1000, 2000],
       position: { width: 0.67, left: 0.17, top: 0.98 },
-      layer: 1,
+      layer: { untucked: 2, tucked: 2 },
       items: [
         { id: "khaki", name: "Khaki" },
         { id: "stone", name: "Stone" },
@@ -81,7 +85,7 @@ window.OUTFITS = {
       // offset is the distance between the pant legs, so each shoe opening
       // sits under its own leg.
       behind: { left: 0.309, top: 0 },
-      layer: 3,
+      layer: { untucked: 5, tucked: 5 },
       items: [
         { id: "tan-square-toe-derby", name: "Tan square toe derby" },
         { id: "cognac-cap-toe-derby", name: "Cognac cap toe derby" },

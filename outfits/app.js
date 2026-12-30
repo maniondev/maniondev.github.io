@@ -6,6 +6,7 @@
   const itemOf = (category, id) => byId[category].items.find((i) => i.id === id);
 
   const outfit = {};
+  let tucked = false;
   const locked = new Set();
   const views = {};
   document.documentElement.style.setProperty("--stage-height", config.stageHeight);
@@ -27,13 +28,15 @@
   let favorites = load(FAVORITES); // [outfit]
   let history = load(HISTORY);     // [{ date, outfit }], newest first
 
+  // Two outfits are the same when their items are, tucked in or not.
   const same = (a, b) => categories.every((c) => a[c.id] === b[c.id]);
   const current = (category, id) => config.renamed[category]?.[id] ?? id;
   const copy = (o) => Object.fromEntries(categories.map((c) => [c.id, current(c.id, o[c.id])]));
+  const keep = (o) => ({ ...copy(o), tucked: !!o.tucked });
   const complete = (o) => o && categories.every((c) => itemOf(c.id, o[c.id]));
 
-  favorites = favorites.filter(Boolean).map(copy);
-  history = history.filter((h) => h?.outfit).map((h) => ({ ...h, outfit: copy(h.outfit) }));
+  favorites = favorites.filter(Boolean).map(keep);
+  history = history.filter((h) => h?.outfit).map((h) => ({ ...h, outfit: keep(h.outfit) }));
 
   /* ---------- images ---------- */
 
@@ -44,10 +47,15 @@
     el.className = "piece";
     el.dataset.category = category.id;
     for (const key of ["width", "left", "top"]) el.style.setProperty(`--${key}`, category.position[key]);
-    el.style.zIndex = category.layer;
+    el.style.setProperty("--untucked", category.layer.untucked);
+    el.style.setProperty("--tucked", category.layer.tucked);
     // Swipes and transitions move this wrapper, so a pair of shoes stays together.
     const mover = document.createElement("span");
     mover.className = "mover";
+    if (category.tuckedBottom) {
+      const height = category.position.width * category.image[1] / category.image[0];
+      mover.style.setProperty("--tucked-cut", `${(1 - category.tuckedBottom / height) * 100}%`);
+    }
     const addImage = () => {
       const img = document.createElement("img");
       [img.width, img.height] = category.image;
@@ -139,6 +147,7 @@
 
   function wear(saved) {
     Object.assign(outfit, copy(saved));
+    tucked = saved.tucked;
     render(1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -149,6 +158,7 @@
       const id = current(c.id, params.get(c.id));
       outfit[c.id] = itemOf(c.id, id) ? id : c.items[0].id;
     }
+    tucked = params.get("tuck") === "in";
     if (!itemOf("belt", params.get("belt")) || !goesWith(outfit.shoes, outfit.belt)) matchBelt();
   }
 
@@ -175,7 +185,10 @@
         );
       });
     }
+    $("stage").classList.toggle("tucked", tucked);
+    $("tuck").setAttribute("aria-pressed", tucked);
     const params = new URLSearchParams(copy(outfit));
+    if (tucked) params.set("tuck", "in");
     window.history.replaceState(null, "", `?${params}${location.hash}`);
     renderSaved();
   }
@@ -199,6 +212,7 @@
     const mini = document.createElement("span");
     mini.className = "mini";
     const inner = document.createElement("span");
+    inner.classList.toggle("tucked", saved.tucked);
     for (const c of categories) {
       const el = piece(c);
       show(el, c, saved[c.id]);
@@ -337,17 +351,18 @@
   }
 
   $("shuffle").onclick = shuffle;
+  $("tuck").onclick = () => { tucked = !tucked; render(); };
   $("favorite").onclick = () => {
     const saved = favoriteNow();
     if (saved) setFavorites(favorites.filter((f) => f !== saved), "Favorite removed");
-    else setFavorites([copy(outfit), ...favorites], "Added to favorites");
+    else setFavorites([keep({ ...outfit, tucked }), ...favorites], "Added to favorites");
   };
   $("wore").onclick = () => {
     const pending = categories.map((c) => ({ c, item: itemOf(c.id, outfit[c.id]) })).find(({ item }) => item.pending);
     if (pending) return toast(`You haven't bought the ${pending.item.name.toLowerCase()} ${pending.c.label.toLowerCase()} yet`);
     const worn = wornToday();
     if (worn) setHistory(history.filter((h) => h !== worn), "Removed from history");
-    else setHistory([{ date: today(), outfit: copy(outfit) }, ...history], "Logged for today");
+    else setHistory([{ date: today(), outfit: keep({ ...outfit, tucked }) }, ...history], "Logged for today");
   };
 
   readUrl();
