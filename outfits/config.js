@@ -3,6 +3,8 @@
 // To add an item: put its PNG in the category folder, add a line to that
 // category's items, and run `python3 outfits/tools/make_webp.py`.
 // An item's file is the category prefix plus its id, unless it sets `file`.
+// `pending: true` marks an item that hasn't been bought yet. It shows with a
+// Pending tag and can't be logged as worn. Delete the flag once it's bought.
 // `ready: false` keeps an item off the page until its PNG has been added.
 window.OUTFITS = {
   // Every measurement is a multiple of W, the rendered width of the full shirt
@@ -47,7 +49,10 @@ window.OUTFITS = {
         { id: "brown", name: "Brown" },
         { id: "grey", name: "Grey" },
         { id: "navy", name: "Navy" },
-        { id: "black", name: "Black" }
+        { id: "black", name: "Black" },
+        { id: "bamboo-green", name: "Bamboo green", pending: true },
+        { id: "nutmeg", name: "Nutmeg", pending: true },
+        { id: "plum", name: "Plum", pending: true }
       ]
     },
     {

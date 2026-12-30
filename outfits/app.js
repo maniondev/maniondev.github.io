@@ -164,6 +164,7 @@
       view.shown = id;
       const item = itemOf(c.id, id);
       view.name.textContent = item.name;
+      if (item.pending) view.name.append(" ", Object.assign(document.createElement("span"), { className: "tag", textContent: "Pending" }));
       view.count.textContent = `${c.items.indexOf(item) + 1} of ${c.items.length}`;
       view.piece.querySelector("img:last-child").alt = `${item.name} ${c.label.toLowerCase()}`;
       show(view.piece, c, id).then((ok) => {
@@ -206,7 +207,10 @@
     mini.append(inner);
     const text = document.createElement("span");
     if (date) text.append(Object.assign(document.createElement("b"), { textContent: pretty(date) }));
-    const names = categories.map((c) => `${itemOf(c.id, saved[c.id]).name} ${c.id === "shoes" ? "" : c.label.toLowerCase()}`.trim());
+    const names = categories.map((c) => {
+      const item = itemOf(c.id, saved[c.id]);
+      return [item.name, c.id !== "shoes" && c.label.toLowerCase(), item.pending && "(pending)"].filter(Boolean).join(" ");
+    });
     text.append(Object.assign(document.createElement("span"), { className: "names", textContent: names.join(", ") }));
     button.append(mini, text);
     button.onclick = () => wear(saved);
@@ -339,6 +343,8 @@
     else setFavorites([copy(outfit), ...favorites], "Added to favorites");
   };
   $("wore").onclick = () => {
+    const pending = categories.map((c) => ({ c, item: itemOf(c.id, outfit[c.id]) })).find(({ item }) => item.pending);
+    if (pending) return toast(`You haven't bought the ${pending.item.name.toLowerCase()} ${pending.c.label.toLowerCase()} yet`);
     const worn = wornToday();
     if (worn) setHistory(history.filter((h) => h !== worn), "Removed from history");
     else setHistory([{ date: today(), outfit: copy(outfit) }, ...history], "Logged for today");

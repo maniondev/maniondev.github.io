@@ -44,6 +44,7 @@ header p { font-size: 13px; color: var(--soft); }
 .control + .control { border-top: 1px solid var(--line); }
 .control .label { display: flex; justify-content: space-between; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .control .name { font-size: 15px; font-weight: 500; line-height: 1.2; margin: 2px 0 6px; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; line-height: 1; padding: 3px 6px; border-radius: 6px; background: var(--hover); border: 1px solid var(--line-strong); vertical-align: 1px; }
 .buttons { display: flex; gap: 4px; }
 .buttons button { width: 44px; height: 40px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
 .buttons button:disabled { opacity: .4; cursor: default; }
